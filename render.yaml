@@ -1,0 +1,78 @@
+# Render Blueprint — BankGPT
+#
+# Deploys: backend (FastAPI) + frontend (Next.js) + managed Postgres
+#
+# After first deploy, do two manual steps in the Render dashboard:
+#   1. backend  → Environment → set PORTAL_BASE_URL = https://<your-backend>.onrender.com
+#   2. frontend → Environment → set BACKEND_URL     = https://<your-backend>.onrender.com
+#
+# For the LLM to work, also set at least one of:
+#   backend → Environment → GROQ_API_KEY  (free tier at console.groq.com)
+#   backend → Environment → ANTHROPIC_API_KEY
+# Without a key the rule-based parser handles all requests, which is fine for demos.
+
+databases:
+  - name: bankgpt-db
+    databaseName: bankgpt
+    user: bankgpt
+    plan: free
+
+services:
+  # ── Backend ────────────────────────────────────────────────────────────────
+  - type: web
+    name: bankgpt-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bankgpt-db
+          property: connectionString
+
+      # LLM — leave keys blank to use the deterministic rule parser
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-fable-5
+
+      # Use simulated browser rail on Render (no Chromium dependency)
+      - key: EXECUTION_MODE
+        value: simulated
+
+      # Risk thresholds — safe MVP defaults; tune against real fraud data
+      - key: RISK_LEVEL_BOUNDS
+        value: "20,45,75"
+
+      # Audit anchor file — ephemeral on Render free tier (resets on redeploy)
+      - key: AUDIT_ANCHOR_PATH
+        value: /tmp/audit_anchors.jsonl
+      - key: AUDIT_ANCHOR_INTERVAL
+        value: "25"
+
+      - key: IDEMPOTENCY_WINDOW_SECONDS
+        value: "10"
+
+      # Set to https://<bankgpt-backend>.onrender.com after first deploy
+      - key: PORTAL_BASE_URL
+        sync: false
+
+  # ── Frontend ────────────────────────────────────────────────────────────────
+  - type: web
+    name: bankgpt-frontend
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    plan: free
+    envVars:
+      # Set to https://<bankgpt-backend>.onrender.com after first deploy
+      - key: BACKEND_URL
+        sync: false
