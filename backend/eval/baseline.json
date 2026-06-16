@@ -1,0 +1,11 @@
+{
+  "task_success_rate": 1.0,
+  "intent_accuracy": 1.0,
+  "risk_classification_accuracy": 1.0,
+  "approval_gating_accuracy": 1.0,
+  "verification_pass_rate": 1.0,
+  "failure_recovery_rate": 1.0,
+  "p50_latency_ms": 78.6,
+  "p95_latency_ms": 962.9,
+  "chaos_injected_count": 8
+}
