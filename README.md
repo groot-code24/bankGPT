@@ -149,7 +149,7 @@ docker compose up --build
 # Dev / testing — free Groq tier, Llama 3.3 70B
 export GROQ_API_KEY=gsk_...
 
-# Production — Claude Fable 5 via Anthropic API
+# Production — Claude Sonnet via Anthropic API
 export ANTHROPIC_API_KEY=sk-ant-...
 
 # Provider auto-resolves: groq → anthropic → deterministic rules
